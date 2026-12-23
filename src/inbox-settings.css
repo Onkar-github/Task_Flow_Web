@@ -1,0 +1,29 @@
+.settings-view,.inbox{max-width:1160px;margin-inline:auto}
+.settings-view .space-profile{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:24px;background:radial-gradient(circle at 94% -80%,#dfd8ff,transparent 45%),linear-gradient(115deg,#f0edff,#fff);border-color:#dcd5fc}
+.space-profile .space-monogram{display:grid;place-items:center;width:56px;height:56px;border-radius:17px;color:white;font-size:20px;font-weight:750;background:linear-gradient(145deg,#9182ff,#5033bc);box-shadow:0 6px 15px #5438bb29}
+.settings-view h2,.space-meta,.notice-copy small{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.settings-view h2 svg,.space-meta svg,.notice-copy svg,.notice-copy b{color:var(--accent)}
+.space-profile h2{margin:0 0 7px}
+.space-meta{font-size:13px;color:#535079}
+.space-meta span{border-left:1px solid #ccc5ef;padding-left:10px}
+.space-profile .panel-actions{margin:0 0 0 auto}
+.settings-view .member-info small{margin-left:8px;color:#5640bb}
+.settings-view .task-label{padding:6px 10px;background:#f5f6fc;border-radius:9px}
+.settings-view .rows li{padding-block:16px}
+.inbox .panel-header{border-bottom:1px solid #e6e6f2;padding-bottom:6px}
+.inbox .rows li{gap:12px;padding:12px;flex-wrap:wrap}
+.notice-body{flex:1 1 340px;display:flex;align-items:flex-start;gap:14px;min-width:0;text-align:left;font:inherit;color:inherit;background:none;border:none;padding:6px;border-radius:8px}
+button.notice-body{cursor:pointer}
+button.notice-body:hover strong{color:var(--accent);text-decoration:underline}
+.notice-body .avatar{flex-shrink:0}
+.notice-copy{display:grid;gap:6px;overflow-wrap:anywhere;min-width:0}
+.notice-copy small{color:#606582;gap:6px}
+.inbox .actions{margin-left:auto}
+@media(max-width:650px){
+.settings-view .space-profile{padding:16px;gap:12px}
+.space-profile .panel-actions{margin:0}
+.settings-view .rows li,.settings-view .actions{flex-wrap:wrap}
+.settings-view .member-info{min-width:0;overflow-wrap:anywhere}
+.inbox .rows li{gap:4px;padding:9px}
+.inbox .notice-body{width:100%;gap:9px}
+}
