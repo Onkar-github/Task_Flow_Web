@@ -60,6 +60,17 @@
 .dashboard .person button{display:flex;align-items:center;gap:8px;font-weight:600}
 .dashboard .person button:enabled{color:var(--accent)}
 .workload-guide{margin:-6px 0 12px}
+.workload-rows.scrollable{max-height:540px;overflow-y:auto;scrollbar-gutter:stable;padding-right:4px}
+.workload-rows .person:first-child{border-top:1px solid #edeff6}
+.workspace-task-results{display:grid;gap:16px}
+.workspace-task-group{display:grid;gap:6px}
+.workspace-task-group h2{font-size:1rem;margin:0 0 8px}
+.workspace-task-result{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #e2e5f0;border-radius:9px;padding:12px;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+.workspace-task-result:hover{border-color:var(--accent);background:#f7f5ff}
+.workspace-task-result .task-key{flex-shrink:0}
+.workspace-task-result strong{flex:1;min-width:0}
+.workspace-task-result small{color:var(--muted)}
+@media(max-width:650px){.workspace-task-result{flex-wrap:wrap}.workspace-task-result strong{flex-basis:60%}}
 .dashboard .person button.workload-value{display:inline-block;justify-self:end;text-align:right;text-decoration:underline;text-underline-offset:3px;min-height:28px}
 .dashboard .person button.workload-value.text-danger{color:#af2846}
 .drawer.ai-summary{width:min(520px,100vw);background:linear-gradient(150deg,#f2f0ff,#fff 44%)}

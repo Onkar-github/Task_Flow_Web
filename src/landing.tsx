@@ -22,6 +22,8 @@ export function Landing({onLogin}:{onLogin:(user:User)=>void}){
   const [sample,setSample]=useState<{key:string;title:string;priority:string;column:string}>();
   const [register,setRegister]=useState(false);
   const [showPassword,setShowPassword]=useState(false);
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   async function submit(event:FormEvent<HTMLFormElement>){
@@ -48,10 +50,10 @@ export function Landing({onLogin}:{onLogin:(user:User)=>void}){
         <section id="signin" className="auth-card"><div className="auth-icon"><Layers3 size={22}/></div>
           <h2>{register?'Create your account':'Welcome back'}</h2>
           <p>{register?'Set up your account to create a workspace.':'Log in to open your workspace.'}</p>
-          <form onSubmit={submit} key={Number(register)}>
+          <form onSubmit={submit}>
             {register&&<TextField label="Name" name="name" size="small" required autoComplete="name"/>}
-            <TextField label="Email" name="email" type="email" size="small" required autoComplete="email"/>
-            <TextField label="Password" name="password" type={showPassword?'text':'password'} size="small" required autoComplete={register?'new-password':'current-password'} helperText={register?'Use at least 12 characters.':undefined}
+            <TextField label="Email" name="email" type="email" size="small" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/>
+            <TextField label="Password" name="password" type={showPassword?'text':'password'} size="small" required autoComplete={register?'new-password':'current-password'} helperText={register?'Use at least 12 characters.':undefined} value={password} onChange={e=>setPassword(e.target.value)}
               slotProps={{input:{endAdornment:<InputAdornment position="end"><IconButton size="small" aria-label={showPassword?'Hide password':'Show password'} onClick={()=>setShowPassword(v=>!v)} edge="end">{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</IconButton></InputAdornment>}}}/>
             {error&&<div className="error" role="alert">{error}</div>}
             <Button variant="contained" type="submit" disabled={busy} endIcon={<ArrowRight size={16}/>}>{busy?(register?'Creating account…':'Logging in…'):register?'Create account':'Log in'}</Button>

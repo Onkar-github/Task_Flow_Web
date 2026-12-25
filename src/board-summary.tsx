@@ -90,6 +90,7 @@ export function BoardSummaryButton({ path, onTask }: {
           {busy ? 'Generating…' : data ? 'Regenerate summary' : 'Generate board summary'}
         </Button>
         <ErrorText error={error} />
+        {busy && !data && <p role="status" className="muted">Analyzing tasks, risks, and dependencies…</p>}
         {data && counts && workflow && <div className="ai-results board-summary-results" aria-live="polite">
           <section>
             <h3>Progress</h3>
@@ -102,7 +103,7 @@ export function BoardSummaryButton({ path, onTask }: {
           <section>
             <h3>Risks</h3>
             {data.risks.length > 0
-              ? <ul>{data.risks.map(risk => <li key={risk}>{risk}</li>)}</ul>
+              ? <ul>{data.risks.map((risk, index) => <li key={index}>{risk}</li>)}</ul>
               : <p>No overdue or unassigned open tasks or recent reopenings.</p>}
             {data.riskTasks.length > 0 && <ul className="summary-risk-list">
               {data.riskTasks.map(task => <li key={task.id}>

@@ -28,7 +28,7 @@ p{color:var(--muted);line-height:1.55}
 .auth-card h2{font-size:1.45rem;letter-spacing:-.035em}
 .auth-card p{font-size:.9rem;margin:5px 0 17px}
 .auth-card form,.form-stack{display:flex;flex-direction:column;gap:13px}
-.form-stack.MuiDialogContent-root{padding-top:8px}
+.MuiDialogTitle-root+.MuiDialogContent-root.form-stack{padding-top:12px}
 .auth-switch{margin-top:16px;font-size:.84rem;color:var(--muted)}
 .auth-switch button{color:var(--accent);font-weight:650;border:0;background:none;cursor:pointer;padding:0 3px}
 .error{font-size:.9rem;color:#a32645}

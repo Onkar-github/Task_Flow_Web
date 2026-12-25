@@ -15,7 +15,7 @@ function App(){
  const [current,setCurrent]=useState<User|null>();
  useEffect(()=>{const expire=()=>{query.clear();setCurrent(null)};window.addEventListener('taskflow:expired',expire);return ()=>window.removeEventListener('taskflow:expired',expire)},[]);
  const user=current===undefined?me.data?.user:current;
- if(me.isLoading&&current===undefined)return <main className="loading" role="status">Opening AI Task Flow…</main>;
+ if(me.isLoading&&!me.isFetched&&current===undefined)return <main className="loading" role="status">Opening AI Task Flow…</main>;
  return user?<Suspense fallback={<main className="loading">Opening workspace…</main>}><WorkspaceApp key={user.id} user={user} onLogout={()=>setCurrent(null)}/></Suspense>:<>
    {current===undefined&&me.error&&!(me.error instanceof ApiError&&me.error.status===401)&&<ErrorText error={me.error}/>}
    <Landing onLogin={setCurrent}/>

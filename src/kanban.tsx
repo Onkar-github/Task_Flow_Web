@@ -194,7 +194,9 @@ export function Kanban({arrival,openMatch,consumeMatch,path,role,run,filters,set
     if(!t)fields.splice(1,0,{key:'columnId',label:'Column',value:seed?.columnId||columnId,options:items(columns)});
     setModal({title:t?'Edit task':'New task',fields,save:async v=>{
       if(v.title.trim().length<2)throw new Error('Enter at least two characters for the title.');
-      const body={title:v.title.trim(),description:v.description.trim()||null,priority:v.priority,assigneeId:v.assigneeId||null,labelId:v.labelId||null,estimatedHours:v.estimatedHours?Number(v.estimatedHours):null,dueDate:v.dueDate?new Date(v.dueDate).toISOString():null};
+      const estimate=v.estimatedHours?Number(v.estimatedHours):null;
+      if(estimate!==null&&(!Number.isFinite(estimate)||estimate<0.25))throw new Error('Enter an estimate of at least 0.25 hours.');
+      const body={title:v.title.trim(),description:v.description.trim()||null,priority:v.priority,assigneeId:v.assigneeId||null,labelId:v.labelId||null,estimatedHours:estimate,dueDate:v.dueDate?new Date(v.dueDate).toISOString():null};
       return t?run(taskPath(t.id),'PATCH',body):run(path+'/tasks','POST',{...body,columnId:v.columnId})
     }});
   }

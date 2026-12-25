@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Button } from '@mui/material';
 import { ArrowRight, CheckCircle2, Eye, Pencil, Plus, RotateCcw, Trash2, UserRound, Archive } from 'lucide';
 import { api, human, type Page } from './api';
+import { ErrorText } from './ui';
 
 export type Event={id:string;action:string;entityId:string;boardId?:string;createdAt:string;actor?:{name:string};metadata?:Record<string,unknown>};
 const text=(value:unknown)=>typeof value==='string'?value:'';
@@ -26,7 +27,7 @@ function describe(e:Event,local:boolean):[typeof Pencil,string,string?]{
   const from=text(m.previousColumnName),to=text(m.newColumnName);
   const route=from&&to?from+' → '+to:to?'To '+to:'';
   const details=Object.entries(changes).flatMap(([field,change])=>{
-    if(field.endsWith('Id')||(field==='name'&&rename.old&&rename.new))return [];
+    if(field.endsWith('Id')||(field==='name'&&rename.old!=null&&rename.new!=null))return [];
     const pair=record(change);
     if(field==='description')return [pair.new==null?'Cleared description':'Updated description'];
     const label=field==='estimatedHours'?'Estimate':field==='dueDate'?'Due date':human(field);
@@ -52,7 +53,7 @@ function describe(e:Event,local:boolean):[typeof Pencil,string,string?]{
     case 'BOARD_ARCHIVED':return [Archive,'archived board '+name];
     case 'BOARD_RESTORED':return [RotateCcw,'restored board '+name];
     default:{
-      const entity=e.action.startsWith('COLUMN')?'column':'board';
+      const entity=e.action.startsWith('COLUMN')?'column':e.action.startsWith('BOARD')?'board':human(e.action.split('_')[0]||'item').toLowerCase();
       if(e.action.endsWith('_CREATED'))return [Plus,'created '+entity+' '+name];
       if(e.action.endsWith('_DELETED'))return [Trash2,'deleted '+entity+' '+name];
       if(rename.old&&rename.new)return [Pencil,'renamed '+entity+' from '+quote(text(rename.old))+' to '+name,details];
@@ -79,7 +80,7 @@ export function History({path,local=false}:{path:string;local?:boolean}){
   });
   const items=feed.data?.pages.flatMap(page=>page.items)??[];
   return <div className="history-block">
-    {feed.error&&<p role="alert">{feed.error.message}</p>}
+    <ErrorText error={feed.error}/>
     {feed.isLoading&&<p role="status">Loading activity…</p>}
     {feed.isSuccess&&!items.length&&<p>No activity yet.</p>}
     <ul className="timeline">{items.map(event=><Entry local={local} key={event.id} event={event}/>)}</ul>

@@ -47,13 +47,21 @@ export function Notifications({run,unreadCount,onOpen}:{
   const total=feed.data?.pages[0]?.totalCount;
   const items=feed.data?.pages.flatMap(p=>p.items)??[];
   async function open(n:Notice){
-    if(!n.task||opening)return;
+    if(opening)return;
+    const isStandup=n.type==='STANDUP_REMINDER';
+    if(!isStandup&&!n.task)return;
     setOpening(n.id);setError('');
     const ws='/workspaces/'+n.workspaceId;
-    const board=ws+'/boards/'+n.task.boardId;
     // Recheck access before switching workspaces, even when this board is cached.
     const fresh=<T,>(path:string)=>cache.fetchQuery({queryKey:[path],queryFn:()=>api<T>(path),staleTime:0,retry:false});
     try{
+      if(isStandup){
+        const spaces=await fresh<{workspaces:Workspace[]}>('/workspaces');
+        if(!spaces.workspaces.some(w=>w.id===n.workspaceId))throw Error('Unavailable');
+        if(mounted.current)onOpen(n);
+        return;
+      }
+      const board=ws+'/boards/'+n.task!.boardId;
       const [spaces,boards,tasks]=await Promise.all([
         fresh<{workspaces:Workspace[]}>('/workspaces'),fresh<{boards:Board[]}>(ws+'/boards'),fresh<Task[]>(board+'/tasks')
       ]);
@@ -61,7 +69,7 @@ export function Notifications({run,unreadCount,onOpen}:{
         throw Error('Unavailable');
       if(mounted.current)onOpen(n);
     }catch{
-      setError('Could not open this task. Check your connection or workspace access and try again.');
+      setError(isStandup?'Could not open this standup. Check your connection or workspace access and try again.':'Could not open this task. Check your connection or workspace access and try again.');
     }finally{setOpening('')}
   }
   return <section className="panel inbox">
@@ -85,18 +93,18 @@ export function Notifications({run,unreadCount,onOpen}:{
           <strong>{!n.isRead&&<i className="unread-dot" aria-label="Unread"/>}{actor&&summary?actor+' '+summary:[actor,n.title].filter(Boolean).join(' · ')}</strong>
           <span>{n.task?<><b>{n.task.taskKey}</b> · {n.task.title}</>:n.message}</span>
           <small><Icon size={14} aria-hidden/> {n.workspace.name} · <time dateTime={n.createdAt} title={date.toLocaleString()} aria-label={date.toLocaleString()}>{relative(date,now)}</time></small>
-          {opening===n.id&&<small role="status">Opening task…</small>}
+          {opening===n.id&&<small role="status">{n.type==='STANDUP_REMINDER'?'Opening standup…':'Opening task…'}</small>}
           {!n.task&&n.entityType==='TASK'&&<small>Task unavailable</small>}
         </span>
       </>;
       return <li key={n.id} className={n.isRead?'':'notice-unread'}>
-        {n.task?<button className="notice-body" disabled={!!opening} onClick={()=>void open(n)}>{body}</button>:<div className="notice-body">{body}</div>}
+        {n.type==='STANDUP_REMINDER'||n.task?<button type="button" className="notice-body" disabled={!!opening} onClick={()=>void open(n)}>{body}</button>:<div className="notice-body">{body}</div>}
         <div className="actions">
           {!n.isRead&&<Button size="small" onClick={()=>act(run('/notifications/'+n.id+'/read','PATCH'))}>Mark read</Button>}
           <Button size="small" onClick={()=>act(run('/notifications/'+n.id,'DELETE'))}>Dismiss</Button>
         </div>
       </li>
     })}</ul>
-    {feed.hasNextPage&&<Button disabled={feed.isFetching} onClick={()=>void feed.fetchNextPage()}>{feed.isFetchingNextPage?'Loading…':'Load more'}</Button>}
+    {feed.hasNextPage&&<Button size="small" disabled={feed.isFetching} onClick={()=>void feed.fetchNextPage()}>{feed.isFetchingNextPage?'Loading…':'Load more'}</Button>}
   </section>
 }
