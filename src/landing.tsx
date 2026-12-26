@@ -22,13 +22,14 @@ export function Landing({onLogin}:{onLogin:(user:User)=>void}){
   const [sample,setSample]=useState<{key:string;title:string;priority:string;column:string}>();
   const [register,setRegister]=useState(false);
   const [showPassword,setShowPassword]=useState(false);
+  const [name,setName]=useState('');
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault(); setError('');
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const fields = {email:email.trim(),password,name:register?name:undefined};
     const schema = z.object({email:z.email(),password:z.string().min(register?12:1).max(128),name:register?z.string().trim().min(2).max(100):z.undefined().optional()});
     const parsed = schema.safeParse(fields);
     if(!parsed.success){setError(register?'Enter your name, a valid email, and a password with at least 12 characters.':'Enter a valid email and password.');return}
@@ -51,7 +52,7 @@ export function Landing({onLogin}:{onLogin:(user:User)=>void}){
           <h2>{register?'Create your account':'Welcome back'}</h2>
           <p>{register?'Set up your account to create a workspace.':'Log in to open your workspace.'}</p>
           <form onSubmit={submit}>
-            {register&&<TextField label="Name" name="name" size="small" required autoComplete="name"/>}
+            {register&&<TextField label="Name" name="name" size="small" required autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/>}
             <TextField label="Email" name="email" type="email" size="small" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/>
             <TextField label="Password" name="password" type={showPassword?'text':'password'} size="small" required autoComplete={register?'new-password':'current-password'} helperText={register?'Use at least 12 characters.':undefined} value={password} onChange={e=>setPassword(e.target.value)}
               slotProps={{input:{endAdornment:<InputAdornment position="end"><IconButton size="small" aria-label={showPassword?'Hide password':'Show password'} onClick={()=>setShowPassword(v=>!v)} edge="end">{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</IconButton></InputAdornment>}}}/>

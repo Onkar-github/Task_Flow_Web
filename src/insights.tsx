@@ -107,7 +107,7 @@ export function Insights({path,board,onFilter,onBoard}:{path:string;board?:boole
        <p className="workload-guide">Open includes To Do and In Progress. No estimate includes completed tasks.{onFilter?' Select a highlighted value to view matching tasks.':''}</p>
        {!rows.length?<p>No open workload yet.</p>:<>
        <div className="person headings"><span>Assignee</span><span>Open</span><span>Overdue</span><span>Remaining</span><span>No estimate</span></div>
-       <div className={'workload-rows'+(rows.length>10?' scrollable':'')} tabIndex={rows.length>10?0:undefined} aria-label={rows.length>10?'Scrollable workload':''}>
+       <div className={'workload-rows'+(rows.length>10?' scrollable':'')} tabIndex={rows.length>10?0:undefined} aria-label={rows.length>10?'Scrollable workload':undefined}>
        {rows.map(p=>{
          const owner:Record<string,string>=p.userId?{assigneeId:p.userId}:{unassigned:'true'};
          const open={...owner,category:'TODO,IN_PROGRESS'};

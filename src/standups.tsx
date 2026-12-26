@@ -48,6 +48,7 @@ type Session = {
   cutoff: string;
   participants: string[];
   boards: string[];
+  boardNames?: Record<string, string>;
   updates: Update[];
   completed: Work[];
   later: Work[];
@@ -64,6 +65,7 @@ type Report = {
   groups: Group[];
   sessions: Session[];
   boardIds: string[];
+  memberNames?: Record<string, string>;
   recaps: Recap[];
   tasks: (Task & Ref & { column: { category: string }; estimatedMinutes: number | null })[];
   handoffs: {
@@ -112,8 +114,12 @@ export function Standups(props: Props) {
     refetchInterval: 20000,
   });
   const data = report.data;
-  const member = (id: string) => members.find((m) => m.user.id === id)?.user.name ?? 'Former member';
-  const board = (id: string) => boards.find((b) => b.id === id)?.name ?? 'Former board';
+  const member = (id: string) =>
+    members.find((m) => m.user.id === id)?.user.name ?? data?.memberNames?.[id] ?? 'Former member';
+  const board = (id: string) =>
+    boards.find((b) => b.id === id)?.name ??
+    data?.sessions.find((s) => s.boardNames?.[id])?.boardNames?.[id] ??
+    'Former board';
   const [notice, setNotice] = useState('');
   useEffect(() => {
     if (!notice) return;
@@ -1138,6 +1144,7 @@ function Review({
               variant="outlined"
               onClick={() => {
                 setBaseline(current);
+                setEditing(false);
                 setSaveError('');
                 setProvider('');
                 setError('');
